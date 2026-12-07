@@ -1,0 +1,190 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "ee59434d-3338-466d-9623-e9447adaf0e1",
+   "metadata": {},
+   "source": [
+    "---\n",
+    "## STEP 07 - TRAINING THE 4 MODELS\n",
+    "\n",
+    "**Dumb baseline first:** given our imbalanced target class of 15% stressed, and 85% not stressed customers, a dumb model will always predict not stressed, arriving at 85% accuracy with 0% recall. That's why accuracy alone for an imbalanced class can be very misleading.  \n",
+    "Therefore, a model has to perform far more than the dumb model in terms of recall for it to be considered reliable."
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "3ffc35ad-4b26-4a82-bf3f-5c11d10ebfd5",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "def check_one_model(model, model_name):\n",
+    "    print(model_name)\n",
+    "    scores_for_this_model = {}\n",
+    "    for label, X_part, y_part in [(\"TRAIN\", X_train, y_train), (\"TEST \", X_test, y_test)]:\n",
+    "        predictions = model.predict(X_part)\n",
+    "        probabilities = model.predict_proba(X_part)[:, 1]\n",
+    "        auc = roc_auc_score(y_part, probabilities)\n",
+    "        precision = precision_score(y_part, predictions, zero_division=0)\n",
+    "        recall = recall_score(y_part, predictions, zero_division=0)\n",
+    "        f1 = f1_score(y_part, predictions, zero_division=0)\n",
+    "        accuracy = accuracy_score(y_part, predictions)\n",
+    "        scores_for_this_model[label.strip()] = {\n",
+    "            \"auc\": auc, \"precision\": precision, \"recall\": recall, \"f1\": f1, \"accuracy\": accuracy,\n",
+    "        }\n",
+    "        print(label + \": accuracy \" + f\"{accuracy:.3f}\" + \" | AUC \" + f\"{auc:.3f}\"\n",
+    "            + \" | precision \" + f\"{precision:.3f}\" + \" | recall \" + f\"{recall:.3f}\" + \" | F1 \" + f\"{f1:.3f}\")\n",
+    "        print(\"Confusion matrix (rows = actually, cols = predicted):\")\n",
+    "        print(str(confusion_matrix(y_part, predictions)))\n",
+    "        print(\"\")\n",
+    "    return scores_for_this_model\n",
+    "\n",
+    "all_models = {}\n",
+    "\n",
+    "all_scores = {}"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "2c44a761-ff05-4385-99b6-e4a50bbb27f7",
+   "metadata": {},
+   "source": [
+    "### Algorithm 1: Logistic Regression\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "7973b3e2-f699-4924-8364-0e153ca366df",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "log_model = Pipeline([\n",
+    "    (\"preprocess\", preprocessor_scaled),\n",
+    "    (\"classifier\", LogisticRegression(max_iter=1000, class_weight=\"balanced\")),\n",
+    "])\n",
+    "\n",
+    "print(\">>> Training Model 1...\")\n",
+    "\n",
+    "log_model.fit(X_train, y_train)\n",
+    "\n",
+    "all_scores[\"Logistic Regression\"] = check_one_model(log_model, \"MODEL 1: LOGISTIC REGRESSION\")\n",
+    "\n",
+    "all_models[\"Logistic Regression\"] = log_model"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "72b8c5d1-8a3b-4b5a-a511-f113f2d711c9",
+   "metadata": {},
+   "source": [
+    "### Algorithm 2: Decision Tree"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8089fab5-9873-4aa7-b957-cb488283fcdc",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "tree_model = Pipeline([\n",
+    "    (\"preprocess\", preprocessor_tree),\n",
+    "    (\"classifier\", DecisionTreeClassifier(random_state=42, class_weight=\"balanced\",\n",
+    "                                          max_depth=8, min_samples_leaf=20)),\n",
+    "])\n",
+    "\n",
+    "print(\">>> Training Model 2...\")\n",
+    "\n",
+    "tree_model.fit(X_train, y_train)\n",
+    "\n",
+    "all_scores[\"Decision Tree\"] = check_one_model(tree_model, \"MODEL 2: DECISION TREE (depth 8)\")\n",
+    "\n",
+    "all_models[\"Decision Tree\"] = tree_model"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "62afcb6f-489f-40fd-921c-458628f312a8",
+   "metadata": {},
+   "source": [
+    "### Algorithm 3: Random Forest\n"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c13954fb-5b3a-44ed-9333-722561e0ca96",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "forest_model = Pipeline([\n",
+    "    (\"preprocess\", preprocessor_tree),\n",
+    "    (\"classifier\", RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1,\n",
+    "                                           class_weight=\"balanced_subsample\",\n",
+    "                                           max_depth=10, min_samples_leaf=5)),\n",
+    "])\n",
+    "\n",
+    "print(\">>> Training Model 3...\")\n",
+    "\n",
+    "forest_model.fit(X_train, y_train)\n",
+    "\n",
+    "all_scores[\"Random Forest\"] = check_one_model(forest_model, \"MODEL 3: RANDOM FOREST (depth 10)\")\n",
+    "\n",
+    "all_models[\"Random Forest\"] = forest_model"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "98bced57-f1c3-4de1-8226-672203c22f9d",
+   "metadata": {},
+   "source": [
+    "### Algorithm 4: Gradient Boosting (HGB)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "c62043f6-5052-4dd0-b2af-d914765f7b0d",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "boosting_model = Pipeline([\n",
+    "    (\"preprocess\", preprocessor_tree),\n",
+    "    (\"classifier\", HistGradientBoostingClassifier(random_state=42, max_iter=300,\n",
+    "                                                   learning_rate=0.05, max_depth=3)),\n",
+    "])\n",
+    "\n",
+    "print(\">>> Training Model 4...\")\n",
+    "\n",
+    "boosting_model.fit(X_train, y_train)\n",
+    "\n",
+    "all_scores[\"Gradient Boosting (HGB)\"] = check_one_model(boosting_model, \"MODEL 4: GRADIENT BOOSTING (HGB)\")\n",
+    "\n",
+    "all_models[\"Gradient Boosting (HGB)\"] = boosting_model"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.15.2"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
