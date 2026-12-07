@@ -7,7 +7,7 @@ This project predicts whether a mobile-money customer will face liquidity stress
 | Student ID | GitHub | What they contributed | Where |
 |---|---|---|---|
 | INC-2026-025229 | [@Williamsdthird](https://github.com/Williamsdthird) | Project lead; full pipeline, README | `financial_stress_pipeline.ipynb` |
-| INC-2026-069472 | [@Bukoyeadex](http://github.com/Bukoyeadex) | Feature engineering (Step 04) | `STEP 04 - FEATURE ENGINEERING - LEAN VERSION (74 FEATURES)` |
+| INC-2026-069472 | [@Bukoyeadex](http://github.com/Bukoyeadex) | Feature engineering (Step 04) | `STEP 04 - FEATURE ENGINEERING - LEAN VERSION (74 FEATURES).ipynb` |
 | Teammate Name | [@their-handle](https://github.com/their-handle) | Model comparison (Step 07) | `contributions/their-name/` |
 | Teammate Name | [@their-handle](https://github.com/their-handle) | Model comparison (Step 07) | `contributions/their-name/` |
 | Teammate Name | [@their-handle](https://github.com/their-handle) | Model comparison (Step 07) | `contributions/their-name/` |
