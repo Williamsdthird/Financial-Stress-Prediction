@@ -1,2 +1,2 @@
 # Financial-Stress-Prediction
-Predicting climate--sensitive deaths from age, sex, location, and weather, comparing 4 models on a time-based split.
+Machine learning project predicting 30-day liquidity stress from mobile-money behaviour: 4 models compared, 74 lean features, and honest test evaluation.
